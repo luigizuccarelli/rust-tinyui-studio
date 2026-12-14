@@ -1,0 +1,7 @@
+{
+  "renderer": "svg-primitives-v1",
+  "elements": [
+    { "shape": "circle", "cx": 60, "cy": 60, "r": 48, "fill": "#f4f4f5", "stroke": "#52525b", "stroke_width": 3 },
+    { "shape": "line", "x1": 60, "y1": 60, "x2": 90, "y2": 35, "stroke": "${properties.needle_color}", "stroke_width": 4 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "generator": "lvgl-recipe-v1",
+  "create": "lv_arc_create",
+  "setters": [
+    { "function": "lv_arc_set_range", "arguments": ["${properties.range_min}", "${properties.range_max}"] },
+    { "function": "lv_arc_set_value", "arguments": ["${properties.value}"] }
+  ],
+  "note": "Best-effort import of an EEZ Studio LVGL Arc widget."
+}

@@ -1,0 +1,51 @@
+{
+  "settings": { "general": { "projectType": "lvgl", "lvglVersion": "9.2" } },
+  "userPages": [
+    {
+      "components": [
+        {
+          "objID": "demo-label-001", "type": "LVGLLabelWidget",
+          "left": 20, "top": 20, "width": 180, "height": 30,
+          "text": "Imported from EEZ", "textType": "literal",
+          "style": { "useStyle": "default" }, "eventHandlers": []
+        },
+        {
+          "objID": "demo-button-001", "type": "LVGLButtonWidget",
+          "left": 20, "top": 65, "width": 130, "height": 48,
+          "children": [
+            { "objID": "demo-button-label-001", "type": "LVGLLabelWidget",
+              "left": 0, "top": 0, "width": 100, "height": 24,
+              "text": "Press me", "textType": "literal" }
+          ],
+          "eventHandlers": []
+        },
+        {
+          "objID": "demo-arc-001", "type": "LVGLArcWidget",
+          "left": 190, "top": 55, "width": 110, "height": 110,
+          "rangeMin": 0, "rangeMax": 100, "value": 62,
+          "bgStartAngle": 120, "bgEndAngle": 60, "mode": "NORMAL", "rotation": 0
+        },
+        {
+          "objID": "demo-slider-001", "type": "LVGLSliderWidget",
+          "left": 20, "top": 140, "width": 160, "height": 30,
+          "rangeMin": 0, "rangeMax": 100, "value": 35
+        },
+        {
+          "objID": "demo-switch-001", "type": "LVGLSwitchWidget",
+          "left": 20, "top": 190, "width": 70, "height": 36,
+          "checkedState": true
+        },
+        {
+          "objID": "demo-bar-001", "type": "LVGLBarWidget",
+          "left": 120, "top": 195, "width": 160, "height": 22,
+          "rangeMin": 0, "rangeMax": 100, "value": 75
+        },
+        {
+          "objID": "demo-image-001", "type": "LVGLImageWidget",
+          "left": 320, "top": 20, "width": 80, "height": 80,
+          "image": "background"
+        }
+      ]
+    }
+  ]
+}

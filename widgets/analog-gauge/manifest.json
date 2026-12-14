@@ -1,0 +1,25 @@
+{
+  "id": "analog-gauge",
+  "name": "Analog Gauge",
+  "version": "1.0.0",
+  "category": "indicators",
+  "description": "Example external widget using the v1 SVG preview and LVGL arc generation recipes.",
+  "default_size": {
+    "width": 120,
+    "height": 120
+  },
+  "properties": [
+    {
+      "name": "value",
+      "type": "number",
+      "default": 42,
+      "label": "Value"
+    },
+    {
+      "name": "needle_color",
+      "type": "color",
+      "default": "#2563eb",
+      "label": "Needle color"
+    }
+  ]
+}

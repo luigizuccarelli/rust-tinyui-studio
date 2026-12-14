@@ -1,0 +1,13 @@
+{
+  "id": "eez-lvgl-arc",
+  "name": "EEZ LVGL Arc",
+  "version": "1.0.0",
+  "category": "indicators",
+  "description": "Imported EEZ LVGL Arc widget using a best-effort TinyUI preview and native LVGL arc generation.",
+  "default_size": { "width": 120, "height": 120 },
+  "properties": [
+    { "name": "value", "type": "number", "default": 25, "label": "Value" },
+    { "name": "range_min", "type": "number", "default": 0, "label": "Minimum" },
+    { "name": "range_max", "type": "number", "default": 100, "label": "Maximum" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "generator": "lvgl-recipe-v1",
+  "create": "lv_arc_create",
+  "setters": [
+    {
+      "function": "lv_arc_set_range",
+      "arguments": [
+        0,
+        100
+      ]
+    },
+    {
+      "function": "lv_arc_set_value",
+      "arguments": [
+        "${properties.value}"
+      ]
+    }
+  ],
+  "note": "Interpreted by TinyUI Studio v0.11 using the restricted lvgl-recipe-v1 allow-list."
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TinyUI Studio</title>
+  <link rel="stylesheet" href="/static/css/studio.css?v=0.20.0">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">T</span><strong>TinyUI Studio</strong><span class="version">v0.20.0</span></div>
+    <div class="toolbar">
+      <span id="project-name">Hello Display</span>
+      <button class="button secondary" id="undo-button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+      <button class="button secondary" id="redo-button" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
+      <button class="button secondary" id="load-button">Load</button>
+      <button class="button secondary" id="import-eez-button" title="Import supported widgets from an EEZ Studio LVGL .eez-project file">Import EEZ LVGL</button>
+      <input id="import-eez-file" type="file" accept=".eez-project,.json,application/json" hidden>
+      <label class="export-path-label" for="export-directory">Export to</label>
+<input class="export-path-input" id="export-directory" type="text" value="../lvgl-generated-code/output" spellcheck="false" title="Path relative to the directory where TinyUI Studio is started">
+<button class="button secondary" id="generate-code">Generate C</button>
+      <button class="button primary" id="save-button">Save project</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel toolbox">
+      <section>
+        <div class="panel-heading">Widgets</div>
+        <p class="muted small">Add to canvas</p>
+        <button class="tool-item" data-add="container"><span class="tool-icon">▱</span><span><b>Container</b><small>Panel / visual grouping</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="label"><span class="tool-icon">T</span><span><b>Label</b><small>Static text</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="button"><span class="tool-icon button-icon">▭</span><span><b>Button</b><small>Clickable control</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="slider"><span class="tool-icon">━</span><span><b>Slider</b><small>Adjustable value</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="switch"><span class="tool-icon">◉</span><span><b>Switch</b><small>On / off control</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="bar"><span class="tool-icon">▰</span><span><b>Bar</b><small>Value indicator</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="arc"><span class="tool-icon">◔</span><span><b>Arc</b><small>Rotary value indicator</small></span><span class="plus">+</span></button>
+        <button class="tool-item" data-add="icon"><span class="tool-icon">★</span><span><b>Icon</b><small>Font Awesome image</small></span><span class="plus">+</span></button>
+        <div class="inspector-section-title" style="margin-top:14px">External widgets</div>
+        <div id="external-widget-list"></div>
+      </section>
+      <section class="layers-section">
+        <div class="panel-heading layers-heading">Layers <span id="layer-count" class="muted">0</span></div>
+        <div id="layers-list" class="layers-list"></div>
+      </section>
+      <div class="panel-note">Select a layer or a widget on the canvas to edit it.</div>
+    </aside>
+
+    <section class="canvas-area">
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-left">
+          <div class="display-settings">
+            <strong>Main Screen</strong>
+            <label for="display-width">W</label><input id="display-width" type="number" min="64" max="4096" value="480" aria-label="Display width in pixels">
+            <label for="display-height">H</label><input id="display-height" type="number" min="64" max="4096" value="320" aria-label="Display height in pixels">
+            <span class="muted">px · <span id="display-size-label">480 × 320</span></span>
+          </div>
+          <div class="alignment-tools" aria-label="Alignment tools">
+            <button class="icon-button" data-align="left" title="Align left">⇤</button>
+            <button class="icon-button" data-align="center" title="Align horizontal centres">↔</button>
+            <button class="icon-button" data-align="right" title="Align right">⇥</button>
+            <span class="toolbar-separator"></span>
+            <button class="icon-button" data-align="top" title="Align top">⇡</button>
+            <button class="icon-button" data-align="middle" title="Align vertical centres">↕</button>
+            <button class="icon-button" data-align="bottom" title="Align bottom">⇣</button>
+            <span class="toolbar-separator"></span>
+            <button class="icon-button" data-distribute="horizontal" title="Distribute horizontally" disabled>⇔</button>
+            <button class="icon-button" data-distribute="vertical" title="Distribute vertically" disabled>⇕</button>
+            <span class="toolbar-separator"></span>
+            <button class="icon-button" data-layer-order="front" title="Bring to front" disabled>⇈</button>
+            <button class="icon-button" data-layer-order="forward" title="Bring forward" disabled>↑</button>
+            <button class="icon-button" data-layer-order="backward" title="Send backward" disabled>↓</button>
+            <button class="icon-button" data-layer-order="back" title="Send to back" disabled>⇊</button>
+          </div>
+        </div>
+        <div class="canvas-options">
+          <label class="snap-control"><input type="checkbox" id="snap-toggle" checked> Snap</label>
+          <select id="grid-size" aria-label="Grid size"><option value="5">5 px</option><option value="10">10 px</option><option value="1">Off</option></select>
+          <span class="muted small">Shift+click to select multiple · Drag to move groups · Arrows to nudge · Ctrl+D to duplicate</span>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="canvas" viewBox="0 0 480 320" role="application" aria-label="480 by 320 design canvas">
+          <defs>
+            <pattern id="grid-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#273243" stroke-width=".55"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="480" height="320" rx="3" class="screen-background"/>
+          <rect x="0" y="0" width="480" height="320" fill="url(#grid-pattern)" class="grid-overlay"/>
+          <g id="widget-layer"></g>
+        </svg>
+      </div>
+      <div class="canvas-footer"><span>DISPLAY PREVIEW</span><span id="widget-count">0 widgets</span></div>
+      <section id="import-report" class="import-report" hidden aria-live="polite"></section>
+    </section>
+
+    <aside class="panel inspector">
+      <div class="panel-heading">Properties</div>
+      <div id="empty-inspector" class="empty-state">Select a widget on the canvas or in the Layers panel.</div>
+      <div id="multi-inspector" class="multi-inspector" hidden><strong id="selection-count">0 widgets selected</strong><p>Use alignment or distribution tools, arrow keys to nudge, or drag the group to move it.</p></div>
+      <form id="properties-form" hidden>
+        <div class="inspector-section-title">Content</div>
+        <div class="field" data-property="text"><label for="prop-text">Text</label><input id="prop-text" type="text"></div>
+        <div class="field" data-property="icon_name" id="icon-picker-field">
+          <label for="icon-search">Font Awesome icon</label>
+          <input id="icon-search" type="search" placeholder="Search icons (e.g. wifi, heart)">
+          <select id="icon-name"><option value="home">Home</option><option value="heart">Heart</option><option value="wifi">Wifi</option><option value="battery-full">Battery Full</option><option value="thermometer-half">Thermometer Half</option><option value="cog">Cog</option><option value="bell">Bell</option><option value="check">Check</option><option value="times">Times</option><option value="arrow-up">Arrow Up</option><option value="arrow-down">Arrow Down</option><option value="plus">Plus</option><option value="minus">Minus</option><option value="user">User</option><option value="cloud">Cloud</option><option value="lock">Lock</option><option value="unlock">Unlock</option><option value="play">Play</option><option value="pause">Pause</option><option value="stop">Stop</option><option value="refresh">Refresh</option><option value="exclamation-triangle">Exclamation Triangle</option><option value="power-off">Power Off</option><option value="bluetooth">Bluetooth</option><option value="signal">Signal</option><option value="tachometer">Tachometer</option><option value="lightbulb-o">Lightbulb O</option></select>
+          <small class="muted">Curated Font Awesome 4.7 icon set. Icons are embedded in generated C.</small>
+        </div>
+        <div class="inspector-section-title">Events</div>
+        <div class="field" data-property="event_handler">
+          <label for="prop-event-handler">Application callback</label>
+          <input id="prop-event-handler" type="text" placeholder="ui_event_my_action" spellcheck="false">
+          <small class="muted">Leave empty for no event callback.</small>
+        </div>
+        <div class="inspector-section-title">Geometry</div>
+        <div class="field-grid">
+          <div class="field" data-property="x"><label for="prop-x">X</label><input id="prop-x" type="number" min="0"></div>
+          <div class="field" data-property="y"><label for="prop-y">Y</label><input id="prop-y" type="number" min="0"></div>
+          <div class="field" data-property="width"><label for="prop-width">Width</label><input id="prop-width" type="number" min="1"></div>
+          <div class="field" data-property="height"><label for="prop-height">Height</label><input id="prop-height" type="number" min="1"></div>
+        </div>
+        <div class="field" data-property="min_value"><label for="prop-min-value">Minimum</label><input id="prop-min-value" type="number"></div>
+        <div class="field" data-property="max_value"><label for="prop-max-value">Maximum</label><input id="prop-max-value" type="number"></div>
+        <div class="field" data-property="value"><label for="prop-value">Value</label><input id="prop-value" type="number"></div>
+        <div class="field" data-property="checked"><label for="prop-checked">Switch state</label><select id="prop-checked"><option value="false">Off</option><option value="true">On</option></select></div>
+        <div class="field" data-property="start_angle"><label for="prop-start-angle">Start angle (°)</label><input id="prop-start-angle" type="number" min="0" max="360"></div>
+        <div class="field" data-property="end_angle"><label for="prop-end-angle">End angle (°)</label><input id="prop-end-angle" type="number" min="0" max="360"></div>
+        <div class="field" data-property="rotation"><label for="prop-rotation">Rotation (°)</label><input id="prop-rotation" type="number" min="0" max="360"></div>
+        <div id="external-properties"></div>
+        <div class="inspector-section-title">Appearance</div>
+        <div class="field" data-property="color"><label for="prop-color" id="prop-color-label">Button background / label font color</label><input id="prop-color" type="color"></div>
+        <div class="field" data-property="text_color"><label for="prop-text-color" id="prop-text-color-label">Button text color / label background color</label><input id="prop-text-color" type="color"></div>
+        <div class="field-grid">
+          <div class="field" data-property="font_size"><label for="prop-font-size">Font size</label>
+            <select id="prop-font-size">
+              <option value="0">LV_FONT_DEFAULT</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="14">14</option>
+              <option value="16">16</option><option value="18">18</option><option value="20">20</option>
+              <option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option>
+            </select>
+          </div>
+          <div class="field" data-property="text_align"><label for="prop-text-align">Text alignment</label>
+            <select id="prop-text-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+          </div>
+          <div class="field" data-property="padding"><label for="prop-padding">Padding (px)</label><input id="prop-padding" type="number" min="0" max="100"></div>
+          <div class="field" data-property="radius"><label for="prop-radius">Corner radius (px)</label><input id="prop-radius" type="number" min="0" max="100"></div>
+          <div class="field" data-property="border_width"><label for="prop-border-width">Border width (px)</label><input id="prop-border-width" type="number" min="0" max="20"></div>
+          <div class="field" data-property="border_color"><label for="prop-border-color">Border color</label><input id="prop-border-color" type="color"></div>
+          <div class="field" data-property="bg_opacity"><label for="prop-bg-opacity">Background opacity (0–255)</label><input id="prop-bg-opacity" type="number" min="0" max="255"></div>
+          <div class="field" data-property="text_opacity"><label for="prop-text-opacity">Text opacity (0–255)</label><input id="prop-text-opacity" type="number" min="0" max="255"></div>
+        </div>
+        <button class="button danger full-width" type="button" id="delete-button">Delete widget</button>
+      </form>
+    </aside>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <script src="/static/js/editor.js?v=0.20.0"></script>
+</body>
+</html>
