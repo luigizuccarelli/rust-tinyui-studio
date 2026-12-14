@@ -341,6 +341,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rust-tinyui-studio"
+version = "0.20.0"
+dependencies = [
+ "axum",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower-http",
+]
+
+[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -466,17 +477,6 @@ name = "sync_wrapper"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
-
-[[package]]
-name = "tinyui-studio"
-version = "0.20.0"
-dependencies = [
- "axum",
- "serde",
- "serde_json",
- "tokio",
- "tower-http",
-]
 
 [[package]]
 name = "tokio"
