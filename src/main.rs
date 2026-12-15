@@ -31,11 +31,11 @@ async fn main() {
         .nest_service("/static", ServeDir::new("static"))
         .with_state(project_path);
 
-    let address = SocketAddr::from(([127, 0, 0, 1], 3000));
+    let address = SocketAddr::from(([0, 0, 0, 0], 3000));
     let listener = tokio::net::TcpListener::bind(address)
         .await
         .expect("bind local server");
 
-    println!("TinyUI Studio v0.20.0: http://{address}");
+    println!("TinyUI Studio v0.20.1: http://{address}");
     axum::serve(listener, app).await.expect("server error");
 }
