@@ -4,6 +4,7 @@ use crate::model::{Widget, WidgetKind};
 
 pub struct IconWidget;
 
+#[allow(unused)]
 pub const ICON_NAMES: &[&str] = &[
     "home",
     "heart",

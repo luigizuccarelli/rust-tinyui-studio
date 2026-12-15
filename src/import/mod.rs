@@ -1,6 +1,6 @@
 //! Best-effort importer for individual widgets in EEZ Studio LVGL projects.
 //! It reads the JSON project tree but never imports EEZ Flow or generated code.
-use crate::model::{Widget, WidgetKind};
+use crate::model::Widget;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -233,6 +233,7 @@ pub fn import_eez_lvgl(source: &Value) -> Result<ImportResult, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::WidgetKind;
     #[test]
     fn imports_known_lvgl_widgets_and_reports_unsupported_types() {
         let source: Value = serde_json::from_str(r##"{"settings":{"general":{"projectType":"lvgl"}},"userPages":[{"components":[{"type":"LVGLLabelWidget","objID":"label-1","left":12,"top":18,"width":90,"height":24,"text":"Hello","textType":"literal"},{"type":"LVGLArcWidget","objID":"arc-1","left":100,"top":40,"width":80,"height":80,"rangeMin":10,"rangeMax":90,"value":50},{"type":"LVGLImageWidget","objID":"image-1"}]}]}"##).unwrap();

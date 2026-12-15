@@ -1,6 +1,6 @@
 [package]
 name = "rust-tinyui-studio"
-version = "0.20.0"
+version = "0.20.1"
 edition = "2021"
 license = "MIT"
 description = "A lightweight browser-based visual editor for embedded LVGL interfaces"
