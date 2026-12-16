@@ -376,6 +376,11 @@ function renderCanvas() {
     `${currentScreen().widgets.length} widget${currentScreen().widgets.length === 1 ? "" : "s"}`;
 }
 function render() {
+  const projectNameInput = document.querySelector("#project-name");
+  if (projectNameInput && project) {
+    if (projectNameInput.value !== project.name) projectNameInput.value = project.name;
+    document.title = project.name ? `${project.name} — TinyUI Studio` : "TinyUI Studio";
+  }
   renderCanvas();
   renderLayers();
   updateInspector();
@@ -843,6 +848,34 @@ function applyDisplayDimension(dimension, rawValue) {
 }
 document.querySelector("#display-width").addEventListener("change", event => applyDisplayDimension("width", event.target.value));
 document.querySelector("#display-height").addEventListener("change", event => applyDisplayDimension("height", event.target.value));
+const projectNameInput = document.querySelector("#project-name");
+if (projectNameInput) {
+  projectNameInput.addEventListener("focus", () => {
+    clearTimeout(editTimer);
+    recordState();
+  });
+  projectNameInput.addEventListener("input", () => {
+    if (!project) return;
+    project.name = projectNameInput.value;
+    document.title = project.name ? `${project.name} — TinyUI Studio` : "TinyUI Studio";
+    clearTimeout(editTimer);
+    editTimer = setTimeout(recordState, 400);
+  });
+  projectNameInput.addEventListener("blur", () => {
+    if (!project) return;
+    clearTimeout(editTimer);
+    project.name = projectNameInput.value.trim() || "Untitled Project";
+    projectNameInput.value = project.name;
+    document.title = `${project.name} — TinyUI Studio`;
+    recordState();
+  });
+  projectNameInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      projectNameInput.blur();
+    }
+  });
+}
 
 async function loadProject() {
   const packageResponse = await fetch("/api/external-widgets");
@@ -857,7 +890,6 @@ async function loadProject() {
   future.length = 0;
   history.push(snapshot());
   updateHistoryButtons();
-  document.querySelector("#project-name").textContent = project.name;
   render();
 }
 async function saveProject(showMessage = true) {
