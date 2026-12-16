@@ -1,12 +1,23 @@
 use crate::model::Project;
+use crate::web::{
+    event_response, events_response, screen_response, set_response, state_response,
+    widget_response, ApiError, WebRenderOptions, WebSession,
+};
 use axum::{
-    extract::State,
+    extract::{Path, Query, Request, State},
     http::{header, StatusCode},
-    response::{Html, IntoResponse},
+    response::{Html, IntoResponse, Response},
     Json,
 };
 use serde::Deserialize;
-use std::path::{Path, PathBuf};
+use std::collections::HashMap;
+use std::path::{Path as FsPath, PathBuf};
+
+#[derive(Clone)]
+pub struct AppState {
+    pub project_path: PathBuf,
+    pub web_session: crate::web::SharedSession,
+}
 
 pub async fn index() -> impl IntoResponse {
     (
@@ -15,13 +26,10 @@ pub async fn index() -> impl IntoResponse {
     )
 }
 
-pub async fn get_project(
-    State(path): State<PathBuf>,
-) -> Result<Json<Project>, (StatusCode, String)> {
+async fn load_project_file(path: &FsPath) -> Result<Option<Project>, (StatusCode, String)> {
     if !path.exists() {
-        return Ok(Json(Project::default()));
+        return Ok(None);
     }
-
     let content = tokio::fs::read_to_string(path)
         .await
         .map_err(internal_error)?;
@@ -31,16 +39,25 @@ pub async fn get_project(
             format!("Invalid project JSON: {error}"),
         )
     })?;
+    Ok(Some(project))
+}
+
+pub async fn get_project(
+    State(state): State<AppState>,
+) -> Result<Json<Project>, (StatusCode, String)> {
+    let project = load_project_file(&state.project_path)
+        .await?
+        .unwrap_or_default();
     Ok(Json(project))
 }
 
 pub async fn save_project(
-    State(path): State<PathBuf>,
+    State(state): State<AppState>,
     Json(project): Json<Project>,
 ) -> Result<impl IntoResponse, (StatusCode, String)> {
     validate(&project)?;
     let content = serde_json::to_string_pretty(&project).map_err(internal_error)?;
-    tokio::fs::write(path, content)
+    tokio::fs::write(&state.project_path, content)
         .await
         .map_err(internal_error)?;
     Ok((StatusCode::OK, "Project saved"))
@@ -65,7 +82,7 @@ fn validate(project: &Project) -> Result<(), (StatusCode, String)> {
     for screen in &project.screens {
         for widget in &screen.widgets {
             if let crate::model::WidgetKind::External(package_id) = &widget.kind {
-                let packages = crate::widgets::external::load_packages(Path::new("widgets"))
+                let packages = crate::widgets::external::load_packages(FsPath::new("widgets"))
                     .map_err(|error| (StatusCode::BAD_REQUEST, error))?;
                 let package = packages
                     .iter()
@@ -138,15 +155,122 @@ pub async fn generate_code(
         .await
         .map_err(internal_error)?;
 
-    let resolved = std::fs::canonicalize(Path::new(&directory))
+    let web_files = crate::web::write_export(&directory, &request.project)
+        .await
+        .map_err(|error| {
+            if error.starts_with("Could not write") || error.starts_with("Could not create") {
+                (StatusCode::INTERNAL_SERVER_ERROR, error)
+            } else {
+                (StatusCode::BAD_REQUEST, error)
+            }
+        })?;
+
+    let resolved = std::fs::canonicalize(FsPath::new(&directory))
         .unwrap_or(directory)
         .display()
         .to_string();
 
+    let mut files = vec!["tinyui_ui.c".into(), "tinyui_ui.h".into()];
+    files.extend(web_files);
+
     Ok(Json(GenerateResult {
         directory: resolved,
-        files: vec!["tinyui_ui.c".into(), "tinyui_ui.h".into()],
+        files,
     }))
+}
+
+pub async fn web_preview_page(
+    State(state): State<AppState>,
+) -> Result<Response, (StatusCode, String)> {
+    let project = load_project_file(&state.project_path)
+        .await?
+        .unwrap_or_default();
+    let session = WebSession::new(project).map_err(|error| (StatusCode::BAD_REQUEST, error))?;
+    let html = session
+        .render_page(&WebRenderOptions::preview())
+        .map_err(internal_error)?;
+    *state.web_session.write().await = session;
+    Ok((
+        [
+            (header::CONTENT_TYPE, "text/html; charset=utf-8"),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        html,
+    )
+        .into_response())
+}
+
+pub async fn web_preview_css() -> Response {
+    crate::web::asset_response(crate::web::WebAsset::Css, None)
+}
+
+pub async fn web_preview_js() -> Response {
+    crate::web::asset_response(crate::web::WebAsset::Js, None)
+}
+
+pub async fn web_preview_htmx() -> Response {
+    crate::web::asset_response(crate::web::WebAsset::Htmx, None)
+}
+
+pub async fn web_preview_font() -> Response {
+    crate::web::asset_response(crate::web::WebAsset::Font, None)
+}
+
+pub async fn web_preview_event(
+    State(state): State<AppState>,
+    request: Request,
+) -> Result<Response, ApiError> {
+    event_response(&state.web_session, &WebRenderOptions::preview(), request).await
+}
+
+pub async fn web_preview_set(
+    State(state): State<AppState>,
+    Path(symbol): Path<String>,
+    request: Request,
+) -> Result<Response, ApiError> {
+    set_response(
+        &state.web_session,
+        &WebRenderOptions::preview(),
+        &symbol,
+        request,
+    )
+    .await
+}
+
+pub async fn web_preview_widget(
+    State(state): State<AppState>,
+    Path(widget_id): Path<String>,
+) -> Result<Response, ApiError> {
+    widget_response(&state.web_session, &WebRenderOptions::preview(), &widget_id).await
+}
+
+pub async fn web_preview_state(State(state): State<AppState>) -> Result<Response, ApiError> {
+    state_response(&state.web_session).await
+}
+
+pub async fn web_preview_events(
+    State(state): State<AppState>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Result<Response, ApiError> {
+    let since = match query
+        .get("since")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty())
+    {
+        Some(raw) => Some(
+            raw.parse::<u64>()
+                .map_err(|_| ApiError::bad_request(format!("Invalid revision '{raw}'")))?,
+        ),
+        None => None,
+    };
+    events_response(&state.web_session, since).await
+}
+
+pub async fn web_preview_screen(
+    State(state): State<AppState>,
+    request: Request,
+) -> Result<Response, ApiError> {
+    screen_response(&state.web_session, &WebRenderOptions::preview(), request).await
 }
 
 /// Return the built-in widget catalog for future inspector/toolbox integration.
@@ -157,7 +281,7 @@ pub async fn get_widgets() -> Json<Vec<crate::widgets::WidgetMetadata>> {
 /// Discover declarative packages from the local `widgets/` directory.
 pub async fn get_external_widgets(
 ) -> Result<Json<Vec<crate::widgets::external::ExternalWidgetPackage>>, (StatusCode, String)> {
-    let packages = crate::widgets::external::load_packages(Path::new("widgets"))
+    let packages = crate::widgets::external::load_packages(FsPath::new("widgets"))
         .map_err(|error| (StatusCode::BAD_REQUEST, error))?;
     Ok(Json(packages))
 }

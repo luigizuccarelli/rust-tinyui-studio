@@ -41,6 +41,11 @@ pub trait WidgetPlugin: Send + Sync {
     ) -> Result<(), String>;
 }
 
+/// Unicode code point of a curated Font Awesome 4.7 icon glyph.
+pub fn icon_codepoint(name: &str) -> Option<u32> {
+    icon::codepoint(name)
+}
+
 pub struct WidgetRegistry {
     plugins: HashMap<&'static str, Box<dyn WidgetPlugin>>,
 }

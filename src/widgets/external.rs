@@ -138,24 +138,6 @@ pub fn load_packages(root: &Path) -> Result<Vec<ExternalWidgetPackage>, String> 
     Ok(packages)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn ignores_missing_package_directory() {
-        assert!(
-            load_packages(Path::new("this-directory-should-not-exist-tinyui"))
-                .unwrap()
-                .is_empty()
-        );
-    }
-    #[test]
-    fn rejects_unsafe_package_ids() {
-        assert!(!valid_id("../outside"));
-        assert!(valid_id("analog-gauge_1"));
-    }
-}
-
 /// Validate a widget instance against its package manifest.
 pub fn validate_instance(
     package: &ExternalWidgetPackage,
@@ -268,4 +250,22 @@ pub fn generate_recipe(
     }
     out.push('\n');
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ignores_missing_package_directory() {
+        assert!(
+            load_packages(Path::new("this-directory-should-not-exist-tinyui"))
+                .unwrap()
+                .is_empty()
+        );
+    }
+    #[test]
+    fn rejects_unsafe_package_ids() {
+        assert!(!valid_id("../outside"));
+        assert!(valid_id("analog-gauge_1"));
+    }
 }

@@ -1,0 +1,308 @@
+@font-face {
+  font-family: "TinyUI FontAwesome";
+  src: url("./tinyui_fontawesome.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body.tinyui-web-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #0f1116;
+  color: #e7eaf0;
+}
+
+.tinyui-web-shell {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.tinyui-stage {
+  position: relative;
+  line-height: normal;
+}
+
+.tinyui-screen {
+  position: relative;
+  overflow: hidden;
+  background: #151b26;
+  border-radius: 3px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+.tinyui-screen[hidden],
+.tinyui-widget[hidden],
+.tinyui-status[hidden] {
+  display: none !important;
+}
+
+.tinyui-widget {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.tinyui-widget.tinyui-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tinyui-widget-label {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre-wrap;
+  line-height: 1.2;
+}
+
+.tinyui-widget-button {
+  display: flex;
+  align-items: center;
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  line-height: 1.15;
+  overflow: hidden;
+}
+
+.tinyui-widget-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.tinyui-widget-button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.tinyui-widget-button:focus-visible {
+  outline: 2px solid #70aaff;
+  outline-offset: 2px;
+}
+
+.tinyui-button-label {
+  width: 100%;
+  pointer-events: none;
+  white-space: pre-wrap;
+  line-height: 1.2;
+}
+
+.tinyui-widget-slider {
+  --tinyui-ratio: 0;
+  --tinyui-color: #2563eb;
+  --tinyui-track: #d4d4d8;
+  --tinyui-radius: 999px;
+  touch-action: none;
+}
+
+.tinyui-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 8px;
+  transform: translateY(-50%);
+  background: var(--tinyui-track);
+  border-radius: var(--tinyui-radius);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tinyui-slider-fill {
+  width: calc(var(--tinyui-ratio) * 100%);
+  height: 100%;
+  background: var(--tinyui-color);
+  border-radius: var(--tinyui-radius);
+}
+
+.tinyui-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tinyui-ratio) * 100%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: var(--tinyui-color);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.tinyui-slider-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tinyui-slider-input:disabled {
+  cursor: default;
+}
+
+.tinyui-widget-switch {
+  --tinyui-color: #2563eb;
+  --tinyui-track-off: #a1a1aa;
+}
+
+.tinyui-switch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+}
+
+.tinyui-switch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.tinyui-switch-input:disabled {
+  cursor: default;
+}
+
+.tinyui-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--tinyui-track-off);
+  transition: background-color 0.15s ease;
+  pointer-events: none;
+}
+
+.tinyui-switch-input:checked + .tinyui-switch-track {
+  background: var(--tinyui-color);
+}
+
+.tinyui-switch-input:focus-visible + .tinyui-switch-track {
+  outline: 2px solid #70aaff;
+  outline-offset: 2px;
+}
+
+.tinyui-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: left 0.15s ease, transform 0.15s ease;
+}
+
+.tinyui-switch-input:checked + .tinyui-switch-track .tinyui-switch-thumb {
+  left: calc(100% - 3px);
+  transform: translateX(-100%);
+}
+
+.tinyui-widget-bar {
+  --tinyui-ratio: 0;
+  --tinyui-color: #16a34a;
+  --tinyui-track: #e4e4e7;
+  --tinyui-radius: 4px;
+}
+
+.tinyui-bar-track {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--tinyui-track);
+  border-radius: var(--tinyui-radius);
+}
+
+.tinyui-bar-fill {
+  width: calc(var(--tinyui-ratio) * 100%);
+  height: 100%;
+  background: var(--tinyui-color);
+  border-radius: var(--tinyui-radius);
+}
+
+.tinyui-widget-arc {
+  touch-action: none;
+}
+
+.tinyui-arc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.tinyui-arc-svg:focus-visible {
+  outline: 2px solid #70aaff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tinyui-widget-icon {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.tinyui-icon-glyph {
+  display: inline-block;
+  font-family: "TinyUI FontAwesome", sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.tinyui-widget-external {
+  line-height: 0;
+}
+
+.tinyui-external-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tinyui-status {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  max-width: min(420px, calc(100vw - 36px));
+  padding: 10px 14px;
+  border: 1px solid #9b4545;
+  border-radius: 8px;
+  background: #3a2024;
+  color: #ffe4e4;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}

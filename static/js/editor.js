@@ -317,8 +317,8 @@ function renderWidgetPreview(group, widget) {
       const ratio=w.max_value<=w.min_value?0:Math.max(0,Math.min(1,(w.value-w.min_value)/(w.max_value-w.min_value)));
       const start=Number(w.custom_properties?.start_angle??135), end=Number(w.custom_properties?.end_angle??45), rotation=Number(w.custom_properties?.rotation??0);
       const span=((end-start+360)%360)||360, progress=ratio*span/360*circumference;
-      g.append(makeSvg("circle",{cx,cy,r:radius,fill:"none",stroke:"#d4d4d8","stroke-width":10,"stroke-dasharray":`${span/360*circumference} ${circumference}`,transform:`rotate(${start+rotation-90} ${cx} ${cy})`}));
-      g.append(makeSvg("circle",{cx,cy,r:radius,fill:"none",stroke:w.color,"stroke-width":10,"stroke-linecap":"round","stroke-dasharray":`${progress} ${circumference}`,transform:`rotate(${start+rotation-90} ${cx} ${cy})`}));
+      g.append(makeSvg("circle",{cx,cy,r:radius,fill:"none",stroke:"#d4d4d8","stroke-width":10,"stroke-dasharray":`${span/360*circumference} ${circumference}`,transform:`rotate(${start+rotation} ${cx} ${cy})`}));
+      g.append(makeSvg("circle",{cx,cy,r:radius,fill:"none",stroke:w.color,"stroke-width":10,"stroke-linecap":"round","stroke-dasharray":`${progress} ${circumference}`,transform:`rotate(${start+rotation} ${cx} ${cy})`}));
     }, container: (g,w) => { g.append(makeSvg("rect",{width:w.width,height:w.height,rx:w.radius,fill:w.color,opacity:w.bg_opacity/255,stroke:w.border_color,"stroke-width":w.border_width})); }, button: renderButtonPreview, label: renderLabelPreview,
     slider: (g,w) => { const ratio = w.max_value <= w.min_value ? 0 : Math.max(0, Math.min(1, (w.value-w.min_value)/(w.max_value-w.min_value))); g.append(makeSvg("rect",{width:w.width,height:8,y:(w.height-8)/2,rx:4,fill:"#d4d4d8"})); g.append(makeSvg("rect",{width:w.width*ratio,height:8,y:(w.height-8)/2,rx:4,fill:w.color})); g.append(makeSvg("circle",{cx:w.width*ratio,cy:w.height/2,r:9,fill:w.color,stroke:"#fff","stroke-width":2})); },
     bar: (g,w) => { const ratio = w.max_value <= w.min_value ? 0 : Math.max(0, Math.min(1, (w.value-w.min_value)/(w.max_value-w.min_value))); g.append(makeSvg("rect",{width:w.width,height:w.height,rx:4,fill:"#e4e4e7"})); g.append(makeSvg("rect",{width:w.width*ratio,height:w.height,rx:4,fill:w.color})); },
@@ -860,20 +860,35 @@ async function loadProject() {
   document.querySelector("#project-name").textContent = project.name;
   render();
 }
+async function saveProject(showMessage = true) {
+  setStatus("Saving…");
+  const response = await fetch("/api/project", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(serializeProject(project), null, 2)
+  });
+  if (!response.ok) throw new Error(await response.text());
+  setStatus("Saved");
+  if (showMessage) showToast("Project saved successfully.");
+}
 document.querySelector("#save-button").addEventListener("click", async () => {
   try {
-    setStatus("Saving…");
-    const response = await fetch("/api/project", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(serializeProject(project), null, 2)
-    });
-    if (!response.ok) throw new Error(await response.text());
-    setStatus("Saved");
-    showToast("Project saved successfully.");
+    await saveProject(true);
   } catch (error) {
     setStatus(error.message, true);
     showToast(`Could not save project: ${error.message}`, true);
+  }
+});
+document.querySelector("#web-preview-button").addEventListener("click", async () => {
+  const popup = window.open("about:blank", "_blank");
+  try {
+    await saveProject(false);
+    if (popup) popup.location.href = "/web";
+    else showToast("Allow pop-ups to open the web preview.", true);
+  } catch (error) {
+    if (popup) popup.close();
+    setStatus(error.message, true);
+    showToast(`Could not open web preview: ${error.message}`, true);
   }
 });
 document.querySelector("#load-button").addEventListener("click", async () => {
@@ -896,7 +911,7 @@ async function generateCode() {
   }
 
   try {
-    setStatus("Generating LVGL 9 C code...");
+    setStatus("Generating LVGL 9 C and web target...");
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -909,8 +924,8 @@ async function generateCode() {
     }
 
     const result = await response.json();
-    setStatus(`Generated tinyui_ui.c and tinyui_ui.h in ${result.directory}`);
-    showToast(`LVGL C code generated successfully in ${result.directory}`);
+    setStatus(`Generated ${result.files?.length || 8} files in ${result.directory}`);
+    showToast(`LVGL C and HTML/htmx web target generated successfully in ${result.directory}`);
   } catch (error) {
     setStatus(`Generate failed: ${error.message}`, true);
     showToast(`Code generation failed: ${error.message}`, true);

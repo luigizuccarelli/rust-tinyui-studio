@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TinyUI Studio</title>
-  <link rel="stylesheet" href="/static/css/studio.css?v=0.20.0">
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <link rel="stylesheet" href="/static/css/studio.css?v=0.21.0">
+  <script src="/web/htmx.min.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">T</span><strong>TinyUI Studio</strong><span class="version">v0.20.0</span></div>
+    <div class="brand"><span class="brand-mark">T</span><strong>TinyUI Studio</strong><span class="version">v0.21.0</span></div>
     <div class="toolbar">
       <span id="project-name">Hello Display</span>
       <button class="button secondary" id="undo-button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
@@ -19,7 +19,8 @@
       <input id="import-eez-file" type="file" accept=".eez-project,.json,application/json" hidden>
       <label class="export-path-label" for="export-directory">Export to</label>
 <input class="export-path-input" id="export-directory" type="text" value="../lvgl-generated-code/output" spellcheck="false" title="Path relative to the directory where TinyUI Studio is started">
-<button class="button secondary" id="generate-code">Generate C</button>
+<button class="button secondary" id="generate-code" title="Generate LVGL C and the HTML/htmx web target">Generate C + Web</button>
+      <button class="button secondary" id="web-preview-button" title="Save and open the rendered web target in a new tab">Web preview</button>
       <button class="button primary" id="save-button">Save project</button>
     </div>
   </header>
@@ -156,6 +157,6 @@
     </aside>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <script src="/static/js/editor.js?v=0.20.0"></script>
+  <script src="/static/js/editor.js?v=0.21.0"></script>
 </body>
 </html>

@@ -35,6 +35,40 @@ pub const ICON_NAMES: &[&str] = &[
     "lightbulb-o",
 ];
 
+pub fn codepoint(name: &str) -> Option<u32> {
+    let value = match name {
+        "home" => 61461,
+        "heart" => 61444,
+        "wifi" => 61931,
+        "battery-full" => 62016,
+        "thermometer-half" => 62153,
+        "cog" => 61459,
+        "bell" => 61683,
+        "check" => 61452,
+        "times" => 61453,
+        "arrow-up" => 61538,
+        "arrow-down" => 61539,
+        "plus" => 61543,
+        "minus" => 61544,
+        "user" => 61447,
+        "cloud" => 61634,
+        "lock" => 61475,
+        "unlock" => 61596,
+        "play" => 61515,
+        "pause" => 61516,
+        "stop" => 61517,
+        "refresh" => 61473,
+        "exclamation-triangle" => 61553,
+        "power-off" => 61457,
+        "bluetooth" => 62099,
+        "signal" => 61458,
+        "tachometer" => 61668,
+        "lightbulb-o" => 61675,
+        _ => return None,
+    };
+    alpha_bitmap(name).map(|_| value)
+}
+
 pub fn alpha_bitmap(name: &str) -> Option<&'static [u8]> {
     match name {
         "home" => Some(include_bytes!("icon_data/home.bin")),

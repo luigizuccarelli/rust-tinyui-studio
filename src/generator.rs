@@ -283,7 +283,7 @@ pub fn generate(project: &Project) -> Result<GeneratedCode, String> {
     })
 }
 
-fn c_identifier(value: &str, fallback: &str) -> String {
+pub(crate) fn c_identifier(value: &str, fallback: &str) -> String {
     let mut result = String::new();
     for (index, ch) in value.chars().enumerate() {
         if ch.is_ascii_alphanumeric() || ch == '_' {
